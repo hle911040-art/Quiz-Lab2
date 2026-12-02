@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Quiz Lab — Modern Gaming Hub</title>
+  <style>
+    :root {
+      --bg-app: #f1f5ff;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #e9efff;
+      --bg-accent: #f3ecff;
+      --text: #0b1224;
+      --muted: #475569;
+      --border: #d5e0ff;
+      --blue: #2563eb;
+      --blue-bright: #3b82f6;
+      --purple: #7c3aed;
+      --purple-bright: #8b5cf6;
+      --ok: #10b981;
+      --bad: #ef4444;
+      --grad-brand: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
+      --grad-hero: radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.36), transparent 48%),
+                   radial-gradient(circle at 12% 85%, rgba(59, 130, 246, 0.34), transparent 52%),
+                   linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #2e1065 100%);
+      --shadow-card: 0 12px 28px -14px rgba(37, 99, 235, 0.22);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    :root[data-theme='dark'] {
+      --bg-app: #060a17;
+      --bg-surface: #0e162c;
+      --bg-surface-2: #152140;
+      --bg-accent: #1d163a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e2f57;
+      --shadow-card: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      padding: calc(12px + var(--safe-top)) 14px calc(88px + var(--safe-bottom));
+      line-height: 1.45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .shell { max-width: 680px; margin: 0 auto; }
+
+    /* Top Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 4px 12px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand-grad { background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .icon-btn {
+      min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-surface); color: var(--text);
+      font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Hero Banner */
+    .hero {
+      position: relative; overflow: hidden; border-radius: 26px; padding: 20px;
+      background: var(--grad-hero); color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      box-shadow: 0 18px 40px -16px rgba(37, 99, 235, 0.55);
+      margin-bottom: 14px;
+    }
+    .hero-glow {
+      position: absolute; right: -28px; top: -28px; width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.45), transparent 70%);
+      pointer-events: none;
+      animation: pulseGlow 5s ease-in-out infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { transform: scale(0.92); opacity: 0.72; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .hero-grid { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+    .hero h1 { margin: 0 0 6px; font-size: 1.42rem; line-height: 1.22; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 14px; font-size: 0.88rem; color: rgba(226, 232, 240, 0.9); }
+    .hero-cta {
+      min-height: 44px; padding: 0 18px; border-radius: 999px; border: none;
+      background: #ffffff; color: #1e1b4b; font-weight: 800; font-size: 0.9rem;
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease;
+    }
+    .hero-cta:active { transform: scale(0.96); }
+
+    /* Cards & Sections */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 18px 2px 10px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -0.01em; }
+    .link-btn {
+      min-height: 36px; padding: 0 10px; border: none; background: transparent;
+      color: var(--blue-bright); font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 16px; box-shadow: var(--shadow-card);
+    }
+
+    /* Player Overview */
+    .player-row { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 18px; flex-shrink: 0;
+      background: var(--grad-brand); color: #fff; font-weight: 900; font-size: 1.15rem;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(124, 58, 237, 0.55);
+    }
+    .lvl-badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      background: var(--bg-accent); color: var(--purple-bright); font-weight: 800; font-size: 0.75rem;
+    }
+    .xp-track {
+      width: 100%; height: 9px; border-radius: 999px; background: var(--bg-surface-2);
+      overflow: hidden; margin-top: 8px;
+    }
+    .xp-fill {
+      height: 100%; border-radius: 999px; background: var(--grad-brand);
+      transition: width 0.35s ease;
+    }
+    .mini-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;
+    }
+    .mini-stat {
+      background: var(--bg-surface-2); border-radius: 14px; padding: 10px; text-align: center;
+    }
+    .mini-stat strong { display: block; font-size: 1.02rem; }
+    .mini-stat span { font-size: 0.74rem; color: var(--muted); }
+
+    /* Game Cards */
+    .game-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 520px) { .game-grid { grid-template-columns: repeat(2, 1fr); } }
+    .game-card {
+      position: relative; overflow: hidden; border-radius: 20px; padding: 15px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .game-card:active { transform: scale(0.985); }
+    .game-top { display: flex; align-items: flex-start; gap: 12px; }
+    .game-art {
+      width: 54px; height: 54px; border-radius: 16px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .diff-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700;
+      background: var(--bg-surface-2); color: var(--muted);
+    }
+    .play-btn {
+      width: 100%; min-height: 44px; border-radius: 14px; border: none;
+      background: var(--grad-brand); color: #fff; font-weight: 800; font-size: 0.88rem;
+      cursor: pointer; transition: opacity 0.15s ease;
+    }
+    .play-btn.soon {
+      background: var(--bg-surface-2); color: var(--muted); border: 1px solid var(--border);
+    }
+
+    /* Topic Cards */
+    .topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .topic-card {
+      min-height: 76px; border-radius: 18px; padding: 12px; text-align: left;
+      background: var(--bg-surface); border: 1px solid var(--border); color: var(--text);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .topic-card:active { transform: scale(0.97); }
+    .topic-card.selected { border-color: var(--blue-bright); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25); }
+
+    /* Quiz Arena */
+    .opt-btn {
+      width: 100%; min-height: 48px; padding: 11px 14px; margin-top: 9px;
+      border-radius: 15px; border: 1px solid var(--border); background: var(--bg-surface-2);
+      color: var(--text); font-weight: 600; font-size: 0.93rem; text-align: left;
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    .opt-btn:active:not(:disabled) { transform: scale(0.985); }
+    .opt-btn.correct { border-color: var(--ok); background: rgba(16, 185, 129, 0.16); }
+    .opt-btn.wrong { border-color: var(--bad); background: rgba(239, 68, 68, 0.16); }
+
+    .explain-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 15px;
+      background: var(--bg-accent); border: 1px solid var(--border); font-size: 0.88rem;
+    }
+
+    /* Activity & Empty State */
+    .empty-box {
+      text-align: center; padding: 20px 14px; border-radius: 18px;
+      background: var(--bg-surface-2); color: var(--muted); font-size: 0.88rem;
+    }
+    .act-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem;
+    }
+    .act-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(14, 22, 44, 0.92);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+    :root[data-theme='light'] .bottom-nav {
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .nav-inner {
+      max-width: 680px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .nav-item {
+      min-height: 48px; border: none; border-radius: 14px; background: transparent;
+      color: var(--muted); font-size: 0.72rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-item.active {
+      color: #ffffff; background: var(--grad-brand);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(78px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a; color: #fff; border: 1px solid rgba(147, 197, 253, 0.35);
+      padding: 10px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      opacity: 0; pointer-events: none; z-index: 60;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* View fade */
+    .view-enter { animation: fadeSlide 0.2s ease; }
+    @keyframes fadeSlide {
+      from { opacity: 0.55; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 96 96" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="qlLogoGrad" x1="16" y1="14" x2="80" y2="82" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="52%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+          </defs>
+          <rect x="16" y="18" width="64" height="62" rx="20" fill="#1e3a8a" />
+          <rect x="16" y="14" width="64" height="62" rx="20" fill="url(#qlLogoGrad)" />
+          <path d="M36.5 34.5C36.5 27.6 41.7 23.5 48.6 23.5C55.4 23.5 60.5 27.7 60.5 33.9C60.5 39.3 56.9 42.7 52.3 45.1C49.6 46.5 48.6 48.1 48.6 51.2V52.6H42.8V50.4C42.8 45.5 45.7 42.8 49.8 40.5C52.8 38.8 54.4 37.1 54.4 34.4C54.4 31.3 51.9 29.1 48.4 29.1C44.7 29.1 42.3 31.4 42.3 34.5H36.5Z" fill="#ffffff" />
+          <circle cx="45.7" cy="62.2" r="4.3" fill="#ffffff" />
+          <path d="M78 14L79.6 18.4L84 20L79.6 21.6L78 26L76.4 21.6L72 20L76.4 18.4L78 14Z" fill="#a78bfa" />
+        </svg>
+        <span>QUIZ <span class="brand-grad">LAB</span></span>
+      </div>
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="Chuyển giao diện Sáng hoặc Tối">Dark / Light</button>
+    </header>
+
+    <main id="appView" class="view-enter"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Điều hướng chính">
+    <div class="nav-inner">
+      <button class="nav-item active" data-nav="home" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-nav="quiz" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.9.8-1.7 1.3-1.7 2.4"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button class="nav-item" data-nav="games" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+        <span>Games</span>
+      </button>
+      <button class="nav-item" data-nav="community" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Community</span>
+      </button>
+      <button class="nav-item" data-nav="profile" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const TOPICS = [
+      { id: 'general', name: 'Kiến thức tổng hợp', color: '#2563eb', badge: 'Đa lĩnh vực', icon: '⚡' },
+      { id: 'science', name: 'Khoa học', color: '#0284c7', badge: 'Vũ trụ & Tự nhiên', icon: '🔬' },
+      { id: 'geography', name: 'Địa lý', color: '#0d9488', badge: 'Thế giới', icon: '🧭' },
+      { id: 'history', name: 'Lịch sử', color: '#7c3aed', badge: 'Dấu mốc', icon: '🏛️' },
+      { id: 'technology', name: 'Công nghệ', color: '#4f46e5', badge: 'Số hóa', icon: '💻' },
+      { id: 'sports', name: 'Thể thao', color: '#2563eb', badge: 'Đấu trường', icon: '🏆' },
+      { id: 'entertainment', name: 'Giải trí', color: '#9333ea', badge: 'Văn hóa', icon: '🎬' },
+    ];
+
+    const QUESTIONS = {
+      general: [
+        { q: 'Một năm nhuận theo Dương lịch có bao nhiêu ngày?', opts: ['364 ngày', '365 ngày', '366 ngày', '367 ngày'], ans: 2, exp: 'Năm nhuận có thêm ngày 29/2 nên có 366 ngày.' },
+        { q: 'Đơn vị đo cường độ dòng điện trong hệ SI là gì?', opts: ['Volt', 'Ampere', 'Ohm', 'Watt'], ans: 1, exp: 'Ampere (A) là đơn vị SI đo cường độ dòng điện.' },
+      ],
+      science: [
+        { q: 'Hành tinh nào nằm gần Mặt Trời nhất?', opts: ['Sao Kim', 'Sao Thủy', 'Sao Hỏa', 'Trái Đất'], ans: 1, exp: 'Sao Thủy là hành tinh gần Mặt Trời nhất.' },
+        { q: 'Khí nào chiếm tỷ lệ cao nhất trong không khí khô?', opts: ['Oxy', 'Nitơ', 'CO2', 'Argon'], ans: 1, exp: 'Nitơ chiếm khoảng 78% không khí khô.' },
+      ],
+      geography: [
+        { q: 'Đại dương nào lớn nhất Trái Đất?', opts: ['Đại Tây Dương', 'Ấn Độ Dương', 'Thái Bình Dương', 'Bắc Băng Dương'], ans: 2, exp: 'Thái Bình Dương có diện tích lớn nhất.' },
+      ],
+      history: [
+        { q: 'Ngày Quốc khánh 2/9 diễn ra vào năm nào?', opts: ['1930', '1945', '1954', '1975'], ans: 1, exp: 'Ngày 2/9/1945 tại Quảng trường Ba Đình.' },
+      ],
+      technology: [
+        { q: 'HTTP viết tắt của cụm từ nào?', opts: ['HyperText Transfer Protocol', 'High Transfer Text Process', 'Host Terminal Type Protocol', 'Hyperlink Text Transfer Program'], ans: 0, exp: 'HTTP là giao thức truyền tải siêu văn bản.' },
+      ],
+      sports: [
+        { q: 'Mỗi hiệp chính thức bóng đá chuẩn kéo dài bao nhiêu phút?', opts: ['30 phút', '40 phút', '45 phút', '60 phút'], ans: 2, exp: 'Mỗi hiệp chính thức kéo dài 45 phút.' },
+      ],
+      entertainment: [
+        { q: 'Phim truyện chiếu rạp đầu tiên làm hoàn toàn bằng CGI là phim nào?', opts: ['Finding Nemo', 'Toy Story', 'Shrek', 'Cars'], ans: 1, exp: 'Toy Story (1995) là phim truyện CGI đầu tiên.' },
+      ],
+    };
+
+    const GAMES = [
+      { id: 'quiz-core', name: 'Quiz Core Arena', diff: 'Dễ – Trung bình', color: '#2563eb', playable: true, desc: 'Đấu trí 7 chủ đề kiến thức, giải thích trực tiếp & nhận +25 XP mỗi câu đúng.', svg: '<circle cx="27" cy="27" r="14" stroke="#fff" stroke-width="3" fill="none"/><path d="M23 23a4 4 0 1 1 6.5 3c-1.2 1-2.5 1.8-2.5 3.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="34" r="1.8" fill="#fff"/>' },
+      { id: 'memory-match', name: 'Memory Match', diff: 'Dễ', color: '#3b82f6', playable: false, desc: 'Lật thẻ tìm cặp biểu tượng giống nhau với số lượt lật ít nhất (Phase 3).', svg: '<rect x="13" y="14" width="12" height="12" rx="3" fill="#fff"/><rect x="29" y="14" width="12" height="12" rx="3" fill="rgba(255,255,255,0.45)"/><rect x="13" y="28" width="12" height="12" rx="3" fill="rgba(255,255,255,0.45)"/><rect x="29" y="28" width="12" height="12" rx="3" fill="#fff"/>' },
+      { id: 'number-memory', name: 'Number Memory', diff: 'Trung bình', color: '#4f46e5', playable: false, desc: 'Ghi nhớ dãy số xuất hiện chớp nhoáng và nhập lại chính xác (Phase 3).', svg: '<text x="27" y="33" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">742</text>' },
+      { id: 'word-scramble', name: 'Word Scramble', diff: 'Dễ', color: '#7c3aed', playable: false, desc: 'Giải mã các chữ cái đảo lộn thành từ vựng có nghĩa (Phase 3).', svg: '<path d="M15 22h24M19 32h16" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="38" cy="22" r="3" fill="#c4b5fd"/>' },
+      { id: 'guess-the-word', name: 'Guess the Word', diff: 'Trung bình', color: '#6d28d9', playable: false, desc: 'Đoán từ bí mật qua manh mối từng ô chữ (Phase 3).', svg: '<rect x="12" y="21" width="8" height="12" rx="2" fill="#fff"/><rect x="23" y="21" width="8" height="12" rx="2" fill="rgba(255,255,255,0.5)"/><rect x="34" y="21" width="8" height="12" rx="2" fill="#fff"/>' },
+      { id: 'spot-the-difference', name: 'Spot the Difference', diff: 'Trung bình', color: '#0284c7', playable: false, desc: 'Quan sát tinh tế để phát hiện điểm khác nhau giữa hai mẫu (Phase 3).', svg: '<circle cx="22" cy="27" r="8" stroke="#fff" stroke-width="2.8" fill="none"/><circle cx="33" cy="27" r="8" stroke="#bae6fd" stroke-width="2.8" fill="none"/>' },
+      { id: 'find-hidden-objects', name: 'Find Hidden Objects', diff: 'Khó', color: '#4338ca', playable: false, desc: 'Tìm vật thể ẩn giấu trong bản đồ thí nghiệm (Phase 3).', svg: '<circle cx="25" cy="25" r="8" stroke="#fff" stroke-width="3" fill="none"/><path d="M31 31l8 8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' },
+      { id: 'sliding-puzzle', name: 'Sliding Puzzle', diff: 'Khó', color: '#1d4ed8', playable: false, desc: 'Sắp xếp các ô số trượt về đúng thứ tự chuẩn (Phase 3).', svg: '<path d="M18 18h18v18H18z" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M27 18v18M18 27h18" stroke="#fff" stroke-width="2.4"/>' },
+      { id: 'mini-sudoku', name: 'Mini Sudoku', diff: 'Khó', color: '#5b21b6', playable: false, desc: 'Điền số logic không trùng hàng và cột (Phase 3).', svg: '<rect x="15" y="15" width="24" height="24" rx="4" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M23 15v24M31 15v24M15 23h24M15 31h24" stroke="rgba(255,255,255,0.65)" stroke-width="1.8"/>' },
+      { id: 'reaction-test', name: 'Reaction Test', diff: 'Dễ', color: '#0369a1', playable: false, desc: 'Kiểm tra phản xạ chạm ngay khoảnh khắc tín hiệu bật sáng (Phase 3).', svg: '<path d="M29 13L18 29h9l-2 12 11-16h-9l2-12z" fill="#fff"/>' },
+      { id: 'color-reaction', name: 'Color Reaction', diff: 'Trung bình', color: '#9333ea', playable: false, desc: 'Chạm đúng màu mục tiêu giữa các tín hiệu gây nhiễu (Phase 3).', svg: '<circle cx="22" cy="24" r="6" fill="#fff"/><circle cx="32" cy="24" r="6" fill="#c4b5fd"/><circle cx="27" cy="33" r="6" fill="#93c5fd"/>' },
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first', title: 'Tân binh Phòng Thí Nghiệm', desc: 'Hoàn tất lượt Quiz đầu tiên', ok: s => s.completedSessions >= 1 },
+      { id: 'xp100', title: 'Tia Lửa Tri Thức', desc: 'Tích lũy từ 100 XP trở lên', ok: s => s.xp >= 100 },
+      { id: 'xp300', title: 'Chuyên Gia Quiz Lab', desc: 'Tích lũy từ 300 XP trở lên', ok: s => s.xp >= 300 },
+      { id: 'topics3', title: 'Nhà Thám Hiểm Đa Chủ Đề', desc: 'Chơi qua ít nhất 3 chủ đề Quiz', ok: s => (s.playedTopics || []).length >= 3 },
+    ];
+
+    function loadState() {
+      const base = {
+        nickname: 'Người chơi Quiz Lab',
+        xp: 0,
+        completedSessions: 0,
+        topicId: 'general',
+        qIndex: 0,
+        selected: null,
+        sessionScore: 0,
+        favorites: ['quiz-core'],
+        playedTopics: [],
+        recentActivity: [],
+      };
+      try {
+        const v3 = JSON.parse(localStorage.getItem('quizlab_hub_v3_state') || 'null');
+        if (v3 && typeof v3 === 'object') return { ...base, ...v3 };
+        const legacy = JSON.parse(
+          localStorage.getItem('quizlab_p12_v2_state') ||
+          localStorage.getItem('quizlab_p12_state') ||
+          'null'
+        );
+        if (legacy && typeof legacy === 'object') {
+          const migrated = {
+            ...base,
+            nickname: legacy.nickname || base.nickname,
+            xp: Number(legacy.xp) || 0,
+            completedSessions: Number(legacy.completedSessions) || 0,
+            topicId: legacy.topicId || 'general',
+            qIndex: Number(legacy.qIndex) || 0,
+            selected: legacy.selected ?? null,
+            sessionScore: Number(legacy.sessionScore) || 0,
+            playedTopics: legacy.topicId ? [legacy.topicId] : [],
+          };
+          localStorage.setItem('quizlab_hub_v3_state', JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch {}
+      return base;
+    }
+
+    let state = loadState();
+    let activeNav = 'home';
+    let toastTimer = null;
+
+    function persist() {
+      try { localStorage.setItem('quizlab_hub_v3_state', JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function esc(v) {
+      return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getLevel() {
+      const xp = Math.max(0, Number(state.xp) || 0);
+      return { level: Math.floor(xp / 100) + 1, rem: xp % 100 };
+    }
+
+    function logActivity(text) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      state.recentActivity = [{ text, time: timeStr }, ...(state.recentActivity || [])].slice(0, 8);
+    }
+
+    function toggleFavorite(gameId) {
+      const set = new Set(state.favorites || []);
+      if (set.has(gameId)) {
+        set.delete(gameId);
+        showToast('Đã bỏ khỏi danh sách yêu thích');
+      } else {
+        set.add(gameId);
+        showToast('Đã thêm vào trò chơi yêu thích');
+      }
+      state.favorites = Array.from(set);
+      persist();
+      render();
+    }
+
+    function renderHome() {
+      const { level, rem } = getLevel();
+      const currentTopic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+      const featured = GAMES.slice(0, 4);
+
+      return `
+        <section class="hero">
+          <div class="hero-glow"></div>
+          <span class="hero-tag">Quiz Lab Hub · Phiên bản Nâng cấp</span>
+          <div class="hero-grid">
+            <div>
+              <h1>Xin chào, ${esc(state.nickname)}!</h1>
+              <p>Sẵn sàng bước vào đấu trường tri thức &amp; khám phá kho trò chơi trí tuệ hiện đại.</p>
+              <button class="hero-cta" type="button" onclick="goNav('quiz')">Chơi Quiz Core ngay →</button>
+            </div>
+            <svg width="78" height="78" viewBox="0 0 96 96" fill="none" aria-hidden="true" style="flex-shrink:0">
+              <rect x="10" y="10" width="76" height="76" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)"/>
+              <path d="M36.5 34.5C36.5 27.6 41.7 23.5 48.6 23.5C55.4 23.5 60.5 27.7 60.5 33.9C60.5 39.3 56.9 42.7 52.3 45.1C49.6 46.5 48.6 48.1 48.6 51.2V52.6H42.8V50.4C42.8 45.5 45.7 42.8 49.8 40.5C52.8 38.8 54.4 37.1 54.4 34.4C54.4 31.3 51.9 29.1 48.4 29.1C44.7 29.1 42.3 31.4 42.3 34.5H36.5Z" fill="#ffffff"/>
+              <circle cx="45.7" cy="62.2" r="4.3" fill="#ffffff"/>
+              <path d="M76 16L78 21L83 23L78 25L76 30L74 25L69 23L74 21L76 16Z" fill="#c4b5fd"/>
+            </svg>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Tổng quan người chơi">
+          <div class="player-row">
+            <div class="avatar">${esc((state.nickname || 'QL').slice(0, 2).toUpperCase())}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:1rem">${esc(state.nickname)}</strong>
+                <span class="lvl-badge">Level ${level}</span>
+              </div>
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${state.xp} XP tổng · ${rem}/100 XP lên cấp tiếp</div>
+              <div class="xp-track"><div class="xp-fill" style="width:${rem}%"></div></div>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>${state.xp}</strong><span>Tổng XP</span></div>
+            <div class="mini-stat"><strong>${state.completedSessions}</strong><span>Lượt hoàn tất</span></div>
+            <div class="mini-stat"><strong>${esc(currentTopic.icon)}</strong><span>${esc(currentTopic.name)}</span></div>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <h2>Featured Games</h2>
+          <button class="link-btn" type="button" onclick="goNav('games')">Xem tất cả (${GAMES.length}) →</button>
+        </div>
+        <section class="game-grid">
+          ${featured.map(g => renderGameCard(g)).join('')}
+        </section>
+
+        <div class="section-head">
+          <h2>Explore Quiz Core (7 Chủ Đề)</h2>
+          <button class="link-btn" type="button" onclick="goNav('quiz')">Vào đấu trí →</button>
+        </div>
+        <section class="topic-grid">
+          ${TOPICS.map(t => `
+            <button class="topic-card ${t.id === state.topicId ? 'selected' : ''}" type="button" onclick="startTopic('${t.id}')">
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                <span style="font-size:1.25rem">${t.icon}</span>
+                <span class="diff-pill" style="color:${t.color}">${esc(t.badge)}</span>
+              </div>
+              <strong style="font-size:0.9rem">${esc(t.name)}</strong>
+            </button>
+          `).join('')}
+        </section>
+
+        <div class="section-head">
+          <h2>Recent Activity</h2>
+        </div>
+        <section class="card">
+          ${(state.recentActivity && state.recentActivity.length)
+            ? state.recentActivity.slice(0, 4).map(a => `
+                <div class="act-item">
+                  <span>${esc(a.text)}</span>
+                  <span style="color:var(--muted);font-size:0.78rem;flex-shrink:0">${esc(a.time)}</span>
+                </div>
+              `).join('')
+            : `<div class="empty-box">Chưa có hoạt động nào trong phiên này. Hãy thử trả lời một câu hỏi ở <strong>Quiz Core</strong> để ghi nhận thành tích thật!</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderGameCard(g) {
+      const isFav = (state.favorites || []).includes(g.id);
+      return `
+        <article class="game-card">
+          <div>
+            <div class="game-top">
+              <div class="game-art" style="background:${g.color}">
+                <svg width="54" height="54" viewBox="0 0 54 54" fill="none">${g.svg}</svg>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                  <strong style="font-size:0.98rem">${esc(g.name)}</strong>
+                  <button type="button" onclick="toggleFavorite('${g.id}')" aria-label="Yêu thích" style="min-width:36px;min-height:36px;border:none;background:transparent;font-size:1.05rem;cursor:pointer">${isFav ? '★' : '☆'}</button>
+                </div>
+                <span class="diff-pill">Độ khó: ${esc(g.diff)}</span>
+              </div>
+            </div>
+            <p style="margin:10px 0 0;font-size:0.84rem;color:var(--muted)">${esc(g.desc)}</p>
+          </div>
+          ${g.playable
+            ? `<button class="play-btn" type="button" onclick="goNav('quiz')">Chơi ngay · Đã sẵn sàng</button>`
+            : `<button class="play-btn soon" type="button" onclick="showToast('${esc(g.name)} nằm trong lộ trình Phase 3')">Sắp mở ở Phase 3</button>`
+          }
+        </article>
+      `;
+    }
+
+    function renderQuiz() {
+      const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+      const list = QUESTIONS[state.topicId] || QUESTIONS.general;
+      const idx = state.qIndex % list.length;
+      const item = list[idx];
+      const answered = state.selected !== null;
+      const isCorrect = state.selected === item.ans;
+
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Quiz Core Arena</h2>
+          <span class="lvl-badge">${esc(topic.icon)} ${esc(topic.name)}</span>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          ${TOPICS.map(t => `
+            <button type="button" onclick="selectTopic('${t.id}')"
+              style="min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--border);
+              background:${t.id === state.topicId ? 'var(--grad-brand)' : 'var(--bg-surface)'};
+              color:${t.id === state.topicId ? '#fff' : 'var(--text)'};font-weight:700;font-size:0.82rem;cursor:pointer">
+              ${t.icon} ${esc(t.name)}
+            </button>
+          `).join('')}
+        </div>
+
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:8px">
+            <span>Câu ${idx + 1} / ${list.length}</span>
+            <span>Điểm lượt này: <strong>${state.sessionScore}</strong> · XP: <strong>${state.xp}</strong></span>
+          </div>
+          <h3 style="margin:0 0 10px;font-size:1.12rem">${esc(item.q)}</h3>
+          <div>
+            ${item.opts.map((opt, i) => {
+              let cls = 'opt-btn';
+              if (answered) {
+                if (i === item.ans) cls += ' correct';
+                else if (i === state.selected) cls += ' wrong';
+              }
+              return `<button class="${cls}" type="button" ${answered ? 'disabled' : ''} onclick="answerQuiz(${i})">${esc(opt)}</button>`;
+            }).join('')}
+          </div>
+
+          ${answered ? `
+            <div class="explain-box">
+              <strong>${isCorrect ? 'Chính xác! +25 XP' : 'Chưa chính xác'}</strong> — ${esc(item.exp)}
+            </div>
+            <div style="margin-top:12px">
+              <button class="play-btn" type="button" onclick="nextQuiz(${list.length})">Câu tiếp theo →</button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderGames() {
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Game Library (${GAMES.length} trò chơi)</h2>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted)">
+          Mỗi trò chơi có nhận diện hình ảnh riêng. Hiện tại <strong>Quiz Core Arena</strong> đã mở chơi đầy đủ; 10 minigame còn lại thuộc lộ trình Phase 3.
+        </p>
+        <section class="game-grid">
+          ${GAMES.map(g => renderGameCard(g)).join('')}
+        </section>
+      `;
+    }
+
+    function renderCommunity() {
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Community Hub</h2>
+        </div>
+        <section class="card">
+          <div class="empty-box" style="text-align:left">
+            <strong style="display:block;color:var(--text);font-size:0.98rem;margin-bottom:6px">Trạng thái kết nối trực tuyến</strong>
+            Phòng chat trực tuyến, đấu multiplayer và bảng xếp hạng toàn cầu chưa được kích hoạt vì chưa triển khai máy chủ backend (thuộc Phase 4–6). Hệ thống không hiển thị người chơi ảo hay điểm số giả.
+          </div>
+          <div style="margin-top:12px;font-size:0.86rem;color:var(--muted)">
+            Bạn vẫn có thể tích lũy XP, mở khóa thành tích cá nhân và lưu lịch sử luyện tập ngay trên thiết bị này.
+          </div>
+        </section>
+      `;
+    }
+
+    function renderProfile() {
+      const { level, rem } = getLevel();
+      const favGames = GAMES.filter(g => (state.favorites || []).includes(g.id));
+
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Player Profile</h2>
+        </div>
+
+        <section class="card">
+          <div class="player-row">
+            <div class="avatar">${esc((state.nickname || 'QL').slice(0, 2).toUpperCase())}</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong>${esc(state.nickname)}</strong>
+                <span class="lvl-badge">Level ${level}</span>
+              </div>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">${state.xp} XP · Tiến độ lên Level ${level + 1}: ${rem}%</div>
+              <div class="xp-track"><div class="xp-fill" style="width:${rem}%"></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <input id="nickInput" value="${esc(state.nickname)}" maxlength="24" aria-label="Tên người chơi"
+              style="flex:1;min-width:160px;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface-2);color:var(--text);font-weight:600" />
+            <button class="icon-btn" type="button" onclick="saveNick()" style="background:var(--grad-brand);color:#fff;border:none">Lưu tên</button>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>${state.xp}</strong><span>Tổng XP</span></div>
+            <div class="mini-stat"><strong>${state.completedSessions}</strong><span>Lượt Quiz</span></div>
+            <div class="mini-stat"><strong>${(state.playedTopics || []).length}/7</strong><span>Chủ đề đã thử</span></div>
+          </div>
+        </section>
+
+        <div class="section-head"><h2>Thành tích (Dữ liệu thật)</h2></div>
+        <section class="card">
+          ${ACHIEVEMENTS.map(a => {
+            const unlocked = a.ok(state);
+            return `
+              <div class="act-item">
+                <div>
+                  <strong>${unlocked ? '🏅' : '🔒'} ${esc(a.title)}</strong>
+                  <div style="font-size:0.8rem;color:var(--muted)">${esc(a.desc)}</div>
+                </div>
+                <span class="diff-pill" style="color:${unlocked ? 'var(--ok)' : 'var(--muted)'}">${unlocked ? 'Đã mở' : 'Chưa mở'}</span>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <div class="section-head"><h2>Trò chơi yêu thích</h2></div>
+        <section class="card">
+          ${favGames.length
+            ? favGames.map(g => `<div class="act-item"><strong>★ ${esc(g.name)}</strong><span class="diff-pill">${esc(g.diff)}</span></div>`).join('')
+            : `<div class="empty-box">Chưa đánh dấu trò chơi yêu thích nào.</div>`
+          }
+        </section>
+
+        <div style="margin-top:14px">
+          <button class="icon-btn" type="button" onclick="resetProgress()" style="width:100%;color:var(--bad)">Đặt lại tiến độ XP &amp; lịch sử cục bộ</button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById('appView');
+      container.classList.remove('view-enter');
+      void container.offsetWidth;
+      container.classList.add('view-enter');
+
+      if (activeNav === 'home') container.innerHTML = renderHome();
+      else if (activeNav === 'quiz') container.innerHTML = renderQuiz();
+      else if (activeNav === 'games') container.innerHTML = renderGames();
+      else if (activeNav === 'community') container.innerHTML = renderCommunity();
+      else container.innerHTML = renderProfile();
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === activeNav);
+      });
+    }
+
+    function goNav(nav) {
+      activeNav = nav;
+      render();
+    }
+
+    function startTopic(id) {
+      selectTopic(id);
+      goNav('quiz');
+    }
+
+    function selectTopic(id) {
+      state.topicId = id;
+      state.qIndex = 0;
+      state.selected = null;
+      state.sessionScore = 0;
+      const set = new Set(state.playedTopics || []);
+      set.add(id);
+      state.playedTopics = Array.from(set);
+      persist();
+      render();
+    }
+
+    function answerQuiz(optIndex) {
+      if (state.selected !== null) return;
+      state.selected = optIndex;
+      const list = QUESTIONS[state.topicId] || QUESTIONS.general;
+      const item = list[state.qIndex % list.length];
+      const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+
+      const set = new Set(state.playedTopics || []);
+      set.add(state.topicId);
+      state.playedTopics = Array.from(set);
+
+      if (optIndex === item.ans) {
+        state.sessionScore += 10;
+        state.xp += 25;
+        logActivity(`Trả lời đúng chủ đề ${topic.name} (+25 XP)`);
+        showToast('Chính xác! +25 XP');
+      } else {
+        logActivity(`Luyện tập chủ đề ${topic.name}`);
+      }
+      persist();
+      render();
+    }
+
+    function nextQuiz(total) {
+      const next = state.qIndex + 1;
+      if (next >= total) {
+        state.completedSessions += 1;
+        state.qIndex = 0;
+        const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+        logActivity(`Hoàn thành bộ câu hỏi ${topic.name}`);
+        showToast('Hoàn thành lượt Quiz!');
+      } else {
+        state.qIndex = next;
+      }
+      state.selected = null;
+      persist();
+      render();
+    }
+
+    function saveNick() {
+      const inp = document.getElementById('nickInput');
+      if (!inp) return;
+      const val = inp.value.trim().slice(0, 24);
+      if (!val) return;
+      state.nickname = val;
+      logActivity(`Cập nhật tên người chơi thành ${val}`);
+      persist();
+      showToast('Đã lưu tên người chơi');
+      render();
+    }
+
+    function resetProgress() {
+      state.xp = 0;
+      state.completedSessions = 0;
+      state.qIndex = 0;
+      state.selected = null;
+      state.sessionScore = 0;
+      state.playedTopics = [];
+      state.recentActivity = [];
+      persist();
+      showToast('Đã đặt lại tiến độ cục bộ');
+      render();
+    }
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      showToast(next === 'dark' ? 'Đã bật Dark Mode' : 'Đã bật Light Mode');
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => goNav(btn.dataset.nav));
+    });
+
+    render();
+  </script>
+</body>
+</html>
