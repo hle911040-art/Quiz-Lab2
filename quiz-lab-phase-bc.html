@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Quiz Lab — Modern Gaming Hub</title>
+  <style>
+    :root {
+      --bg-app: #f1f5ff;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #e9efff;
+      --bg-accent: #f3ecff;
+      --text: #0b1224;
+      --muted: #475569;
+      --border: #d5e0ff;
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --ok: #10b981;
+      --bad: #ef4444;
+      --grad-brand: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      --grad-hero: radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.36), transparent 48%),
+                   radial-gradient(circle at 12% 85%, rgba(59, 130, 246, 0.34), transparent 52%),
+                   linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #2e1065 100%);
+      --shadow-card: 0 12px 28px -14px rgba(37, 99, 235, 0.22);
+      --font-scale: 1;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    :root[data-theme='dark'] {
+      --bg-app: #060a17;
+      --bg-surface: #0e162c;
+      --bg-surface-2: #152140;
+      --bg-accent: #1d163a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e2f57;
+      --shadow-card: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
+    }
+
+    :root[data-contrast='high'] {
+      --border: #64748b;
+      --muted: var(--text);
+    }
+
+    :root[data-motion='reduced'] *,
+    :root[data-motion='reduced'] *::before,
+    :root[data-motion='reduced'] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-anchor: none;
+      font-size: calc(16px * var(--font-scale));
+    }
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-anchor: none;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      padding: calc(12px + var(--safe-top)) 14px calc(88px + var(--safe-bottom));
+      line-height: 1.45;
+    }
+
+    .shell { max-width: 680px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 64px;
+      padding: 8px 4px 12px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand-grad { background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .top-actions { display: inline-flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-surface); color: var(--text);
+      font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: opacity 0.14s ease, background-color 0.14s ease;
+    }
+    .icon-btn:active { opacity: 0.84; }
+
+    #appView {
+      position: relative;
+      transform: none;
+      overflow-anchor: none;
+    }
+
+    .hero {
+      position: relative; overflow: hidden; border-radius: 26px; padding: 20px;
+      background: var(--grad-hero); color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      box-shadow: 0 18px 40px -16px rgba(37, 99, 235, 0.55);
+      margin-bottom: 14px;
+    }
+    .hero-glow {
+      position: absolute; right: -28px; top: -28px; width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.45), transparent 70%);
+      pointer-events: none;
+      animation: pulseGlow 5s ease-in-out infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { transform: scale(0.92); opacity: 0.72; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .hero-grid { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+    .hero h1 { margin: 0 0 6px; font-size: 1.42rem; line-height: 1.22; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 14px; font-size: 0.88rem; color: rgba(226, 232, 240, 0.9); }
+    .hero-cta {
+      min-height: 44px; padding: 0 18px; border-radius: 999px; border: none;
+      background: #ffffff; color: #1e1b4b; font-weight: 800; font-size: 0.9rem;
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 18px 2px 10px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -0.01em; }
+    .link-btn {
+      min-height: 36px; padding: 0 10px; border: none; background: transparent;
+      color: var(--accent); font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 16px; box-shadow: var(--shadow-card);
+    }
+
+    .player-row { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 18px; flex-shrink: 0;
+      background: var(--grad-brand); color: #fff; font-weight: 900; font-size: 1.15rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lvl-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: var(--bg-accent); color: var(--accent-2); font-weight: 800; font-size: 0.76rem;
+    }
+    .xp-track {
+      width: 100%; height: 9px; border-radius: 999px; background: var(--bg-surface-2);
+      overflow: hidden; margin-top: 8px;
+    }
+    .xp-fill {
+      height: 100%; border-radius: 999px; background: var(--grad-brand);
+      transition: width 0.35s ease;
+    }
+    .mini-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;
+    }
+    .mini-stat {
+      background: var(--bg-surface-2); border-radius: 14px; padding: 10px; text-align: center;
+    }
+    .mini-stat strong { display: block; font-size: 1.02rem; }
+    .mini-stat span { font-size: 0.74rem; color: var(--muted); }
+
+    .game-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 520px) { .game-grid { grid-template-columns: repeat(2, 1fr); } }
+    .game-card {
+      position: relative; overflow: hidden; border-radius: 20px; padding: 15px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .game-top { display: flex; align-items: flex-start; gap: 12px; }
+    .game-art {
+      width: 54px; height: 54px; border-radius: 16px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .diff-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700;
+      background: var(--bg-surface-2); color: var(--muted);
+    }
+    .play-btn {
+      width: 100%; min-height: 44px; border-radius: 14px; border: none;
+      background: var(--grad-brand); color: #fff; font-weight: 800; font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .play-btn.soon {
+      background: var(--bg-surface-2); color: var(--muted); border: 1px solid var(--border);
+    }
+
+    .topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .topic-card {
+      min-height: 86px; border-radius: 18px; padding: 12px; text-align: left;
+      background: var(--bg-surface); border: 1px solid var(--border); color: var(--text);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      cursor: pointer; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .topic-card .topic-logo-wrap {
+      width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .topic-card:active .topic-logo-wrap,
+    .topic-card.selected .topic-logo-wrap {
+      transform: scale(1.06);
+    }
+    .topic-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+    }
+
+    .settings-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .settings-tabs::-webkit-scrollbar { display: none; }
+    .s-tab {
+      min-height: 44px; padding: 0 14px; border-radius: 999px; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--bg-surface); color: var(--text);
+      font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 7px;
+      cursor: pointer;
+    }
+    .s-tab.active {
+      background: var(--grad-brand); color: #fff; border-color: transparent;
+    }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-row:first-child { padding-top: 0; }
+    .setting-meta strong { display: block; font-size: 0.92rem; }
+    .setting-meta span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .seg-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .seg-btn {
+      min-height: 40px; padding: 0 11px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--bg-surface-2); color: var(--text);
+      font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--grad-brand); color: #fff; border-color: transparent;
+    }
+    .swatch {
+      width: 34px; height: 34px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--text); }
+
+    .opt-btn {
+      width: 100%; min-height: 48px; padding: 11px 14px; margin-top: 9px;
+      border-radius: 15px; border: 1px solid var(--border); background: var(--bg-surface-2);
+      color: var(--text); font-weight: 600; font-size: 0.93rem; text-align: left;
+      cursor: pointer;
+    }
+    .opt-btn.correct { border-color: var(--ok); background: rgba(16, 185, 129, 0.16); }
+    .opt-btn.wrong { border-color: var(--bad); background: rgba(239, 68, 68, 0.16); }
+
+    .explain-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 15px;
+      background: var(--bg-accent); border: 1px solid var(--border); font-size: 0.88rem;
+    }
+
+    .empty-box {
+      text-align: center; padding: 20px 14px; border-radius: 18px;
+      background: var(--bg-surface-2); color: var(--muted); font-size: 0.88rem;
+    }
+    .act-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem;
+    }
+    .act-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      background: rgba(14, 22, 44, 0.94);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+    :root[data-theme='light'] .bottom-nav {
+      background: rgba(255, 255, 255, 0.96);
+    }
+    .nav-inner {
+      max-width: 680px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .nav-item {
+      min-height: 48px; border: none; border-radius: 14px; background: transparent;
+      color: var(--muted); font-size: 0.72rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      color: #ffffff; background: var(--grad-brand);
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(78px + var(--safe-bottom));
+      transform: translate3d(-50%, 10px, 0);
+      background: #0f172a; color: #fff; border: 1px solid rgba(147, 197, 253, 0.35);
+      padding: 10px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      opacity: 0; pointer-events: none; z-index: 60;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    .tab-fade { animation: tabOpacityOnly 0.16s ease-out; }
+    @keyframes tabOpacityOnly {
+      from { opacity: 0.78; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 96 96" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="qlLogoGrad" x1="16" y1="14" x2="80" y2="82" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="52%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+          </defs>
+          <rect x="16" y="18" width="64" height="62" rx="20" fill="#1e3a8a" />
+          <rect x="16" y="14" width="64" height="62" rx="20" fill="url(#qlLogoGrad)" />
+          <path d="M36.5 34.5C36.5 27.6 41.7 23.5 48.6 23.5C55.4 23.5 60.5 27.7 60.5 33.9C60.5 39.3 56.9 42.7 52.3 45.1C49.6 46.5 48.6 48.1 48.6 51.2V52.6H42.8V50.4C42.8 45.5 45.7 42.8 49.8 40.5C52.8 38.8 54.4 37.1 54.4 34.4C54.4 31.3 51.9 29.1 48.4 29.1C44.7 29.1 42.3 31.4 42.3 34.5H36.5Z" fill="#ffffff" />
+          <circle cx="45.7" cy="62.2" r="4.3" fill="#ffffff" />
+          <path d="M78 14L79.6 18.4L84 20L79.6 21.6L78 26L76.4 21.6L72 20L76.4 18.4L78 14Z" fill="#a78bfa" />
+        </svg>
+        <span>QUIZ <span class="brand-grad">LAB</span></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" type="button" id="themeBtn" aria-label="Đổi chế độ Sáng hoặc Tối">Theme</button>
+        <button class="icon-btn" type="button" id="topSettingsBtn" onclick="goNav('settings')" aria-label="Mở cài đặt">Settings</button>
+      </div>
+    </header>
+
+    <main id="appView"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Điều hướng chính">
+    <div class="nav-inner">
+      <button class="nav-item active" data-nav="home" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-nav="quiz" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.9.8-1.7 1.3-1.7 2.4"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button class="nav-item" data-nav="games" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+        <span>Games</span>
+      </button>
+      <button class="nav-item" data-nav="community" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Community</span>
+      </button>
+      <button class="nav-item" data-nav="profile" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+
+    const TOPICS = [
+      {
+        id: 'general',
+        name: 'General Knowledge',
+        nameVi: 'Kiến thức tổng hợp',
+        color: '#2563eb',
+        bg: 'rgba(37, 99, 235, 0.14)',
+        badge: 'Tri thức',
+        logo: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <circle cx="15" cy="18" r="9.5" stroke="#3b82f6" stroke-width="2.2"/>
+          <ellipse cx="15" cy="18" rx="4.2" ry="9.5" stroke="#60a5fa" stroke-width="1.6"/>
+          <path d="M5.8 18h18.4" stroke="#60a5fa" stroke-width="1.6"/>
+          <path d="M21 11.5l6-2.5 5 2.5v11l-5-2.5-6 2.5v-11z" fill="#8b5cf6" fill-opacity="0.25" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 'science',
+        name: 'Science',
+        nameVi: 'Khoa học',
+        color: '#0284c7',
+        bg: 'rgba(2, 132, 199, 0.14)',
+        badge: 'Phòng lab',
+        logo: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <circle cx="15" cy="16" r="2.6" fill="#38bdf8"/>
+          <ellipse cx="15" cy="16" rx="10" ry="4.2" stroke="#0284c7" stroke-width="1.8"/>
+          <ellipse cx="15" cy="16" rx="10" ry="4.2" transform="rotate(60 15 16)" stroke="#38bdf8" stroke-width="1.8"/>
+          <path d="M24 20v6.5l4.2 5.5H20.8L25 26.5V20" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 'geography',
+        name: 'Geography',
+        nameVi: 'Địa lý',
+        color: '#0d9488',
+        bg: 'rgba(13, 148, 136, 0.14)',
+        badge: 'Bản đồ',
+        logo: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <circle cx="16" cy="18" r="10" stroke="#0d9488" stroke-width="2.2"/>
+          <path d="M12 11.5c2 1.4 2.5 3.6 1 5.4-1.3 1.5-.6 3.6 1.8 4.2 1.8.5 2.8 2.1 2.2 4.2" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="27,8 30,15 24,15" fill="#2563eb"/>
+        </svg>`
+      },
+      {
+        id: 'history',
+        name: 'History',
+        nameVi: 'Lịch sử',
+        color: '#7c3aed',
+        bg: 'rgba(124, 58, 237, 0.15)',
+        badge: 'Cổ vật',
+        logo: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <path d="M7 13l11-6 11 6H7z" stroke="#8b5cf6" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M10 13v11M18 13v11M26 13v11" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="6" y="24" width="24" height="4" rx="1.5" fill="#7c3aed"/>
+        </svg>`
+      },
+      {
+        id: 'technology',
+        name: 'Technology',
+        nameVi: 'Công nghệ',
+        color: '#4f46e5',
+        bg: 'rgba(79, 70, 229, 0.15)',
+        badge: 'Vi mạch',
+        logo: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <rect x="10" y="10" width="16" height="16" rx="3.5" stroke="#6366f1" stroke-width="2.2"/>
+          <rect x="14.5" y="14.5" width="7" height="7" rx="1.5" fill="#3b82f6"/>
+          <path d="M14 6v4M22 6v4M14 26v4M22 26v4M6 14h4M6 22h4M26 14h4M26 22h4" stroke="#818cf8" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'sports',
+        name: 'Sports',
+        nameVi: 'Thể thao',
+        color: '#2563eb',
+        bg: 'rgba(37, 99, 235, 0.14)',
+        badge: 'Đấu trường',
+        logo: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <path d="M11 8h14v7a7 7 0 0 1-14 0V8z" stroke="#3b82f6" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M11 10H7a3 3 0 0 0 3 4M25 10h4a3 3 0 0 1-3 4" stroke="#8b5cf6" stroke-width="2"/>
+          <path d="M18 22v6M12 29h12" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'entertainment',
+        name: 'Entertainment',
+        nameVi: 'Giải trí',
+        color: '#9333ea',
+        bg: 'rgba(147, 51, 234, 0.15)',
+        badge: 'Sân khấu',
+        logo: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <rect x="6" y="11" width="24" height="15" rx="3" stroke="#a855f7" stroke-width="2.2"/>
+          <polygon points="16,15 22,18.5 16,22" fill="#3b82f6"/>
+          <path d="M11 7l3 4M18 6v5M25 7l-3 4" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      },
+    ];
+
+    const QUESTIONS = {
+      general: [
+        { q: 'Một năm nhuận theo Dương lịch có bao nhiêu ngày?', opts: ['364 ngày', '365 ngày', '366 ngày', '367 ngày'], ans: 2, exp: 'Năm nhuận có thêm ngày 29/2 nên có 366 ngày.' },
+        { q: 'Đơn vị đo cường độ dòng điện trong hệ SI là gì?', opts: ['Volt', 'Ampere', 'Ohm', 'Watt'], ans: 1, exp: 'Ampere (A) là đơn vị SI đo cường độ dòng điện.' },
+      ],
+      science: [
+        { q: 'Hành tinh nào nằm gần Mặt Trời nhất?', opts: ['Sao Kim', 'Sao Thủy', 'Sao Hỏa', 'Trái Đất'], ans: 1, exp: 'Sao Thủy là hành tinh gần Mặt Trời nhất.' },
+        { q: 'Khí nào chiếm tỷ lệ cao nhất trong không khí khô?', opts: ['Oxy', 'Nitơ', 'CO2', 'Argon'], ans: 1, exp: 'Nitơ chiếm khoảng 78% không khí khô.' },
+      ],
+      geography: [
+        { q: 'Đại dương nào lớn nhất Trái Đất?', opts: ['Đại Tây Dương', 'Ấn Độ Dương', 'Thái Bình Dương', 'Bắc Băng Dương'], ans: 2, exp: 'Thái Bình Dương có diện tích lớn nhất.' },
+      ],
+      history: [
+        { q: 'Ngày Quốc khánh 2/9 diễn ra vào năm nào?', opts: ['1930', '1945', '1954', '1975'], ans: 1, exp: 'Ngày 2/9/1945 tại Quảng trường Ba Đình.' },
+      ],
+      technology: [
+        { q: 'HTTP viết tắt của cụm từ nào?', opts: ['HyperText Transfer Protocol', 'High Transfer Text Process', 'Host Terminal Type Protocol', 'Hyperlink Text Transfer Program'], ans: 0, exp: 'HTTP là giao thức truyền tải siêu văn bản.' },
+      ],
+      sports: [
+        { q: 'Mỗi hiệp chính thức bóng đá chuẩn kéo dài bao nhiêu phút?', opts: ['30 phút', '40 phút', '45 phút', '60 phút'], ans: 2, exp: 'Mỗi hiệp chính thức kéo dài 45 phút.' },
+      ],
+      entertainment: [
+        { q: 'Phim truyện chiếu rạp đầu tiên làm hoàn toàn bằng CGI là phim nào?', opts: ['Finding Nemo', 'Toy Story', 'Shrek', 'Cars'], ans: 1, exp: 'Toy Story (1995) là phim truyện CGI đầu tiên.' },
+      ],
+    };
+
+    const GAMES = [
+      { id: 'quiz-core', name: 'Quiz Core Arena', diff: 'Dễ – Trung bình', color: '#2563eb', playable: true, desc: 'Đấu trí 7 chủ đề kiến thức, giải thích trực tiếp & nhận +25 XP mỗi câu đúng.', svg: '<circle cx="27" cy="27" r="14" stroke="#fff" stroke-width="3" fill="none"/><path d="M23 23a4 4 0 1 1 6.5 3c-1.2 1-2.5 1.8-2.5 3.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="34" r="1.8" fill="#fff"/>' },
+      { id: 'memory-match', name: 'Memory Match', diff: 'Dễ', color: '#3b82f6', playable: false, desc: 'Lật thẻ tìm cặp biểu tượng giống nhau với số lượt lật ít nhất (Phase 3).', svg: '<rect x="13" y="14" width="12" height="12" rx="3" fill="#fff"/><rect x="29" y="14" width="12" height="12" rx="3" fill="rgba(255,255,255,0.45)"/><rect x="13" y="28" width="12" height="12" rx="3" fill="rgba(255,255,255,0.45)"/><rect x="29" y="28" width="12" height="12" rx="3" fill="#fff"/>' },
+      { id: 'number-memory', name: 'Number Memory', diff: 'Trung bình', color: '#4f46e5', playable: false, desc: 'Ghi nhớ dãy số xuất hiện chớp nhoáng và nhập lại chính xác (Phase 3).', svg: '<text x="27" y="33" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">742</text>' },
+      { id: 'word-scramble', name: 'Word Scramble', diff: 'Dễ', color: '#7c3aed', playable: false, desc: 'Giải mã các chữ cái đảo lộn thành từ vựng có nghĩa (Phase 3).', svg: '<path d="M15 22h24M19 32h16" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="38" cy="22" r="3" fill="#c4b5fd"/>' },
+      { id: 'guess-the-word', name: 'Guess the Word', diff: 'Trung bình', color: '#6d28d9', playable: false, desc: 'Đoán từ bí mật qua manh mối từng ô chữ (Phase 3).', svg: '<rect x="12" y="21" width="8" height="12" rx="2" fill="#fff"/><rect x="23" y="21" width="8" height="12" rx="2" fill="rgba(255,255,255,0.5)"/><rect x="34" y="21" width="8" height="12" rx="2" fill="#fff"/>' },
+      { id: 'spot-the-difference', name: 'Spot the Difference', diff: 'Trung bình', color: '#0284c7', playable: false, desc: 'Quan sát tinh tế để phát hiện điểm khác nhau giữa hai mẫu (Phase 3).', svg: '<circle cx="22" cy="27" r="8" stroke="#fff" stroke-width="2.8" fill="none"/><circle cx="33" cy="27" r="8" stroke="#bae6fd" stroke-width="2.8" fill="none"/>' },
+      { id: 'find-hidden-objects', name: 'Find Hidden Objects', diff: 'Khó', color: '#4338ca', playable: false, desc: 'Tìm vật thể ẩn giấu trong bản đồ thí nghiệm (Phase 3).', svg: '<circle cx="25" cy="25" r="8" stroke="#fff" stroke-width="3" fill="none"/><path d="M31 31l8 8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' },
+      { id: 'sliding-puzzle', name: 'Sliding Puzzle', diff: 'Khó', color: '#1d4ed8', playable: false, desc: 'Sắp xếp các ô số trượt về đúng thứ tự chuẩn (Phase 3).', svg: '<path d="M18 18h18v18H18z" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M27 18v18M18 27h18" stroke="#fff" stroke-width="2.4"/>' },
+      { id: 'mini-sudoku', name: 'Mini Sudoku', diff: 'Khó', color: '#5b21b6', playable: false, desc: 'Điền số logic không trùng hàng và cột (Phase 3).', svg: '<rect x="15" y="15" width="24" height="24" rx="4" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M23 15v24M31 15v24M15 23h24M15 31h24" stroke="rgba(255,255,255,0.65)" stroke-width="1.8"/>' },
+      { id: 'reaction-test', name: 'Reaction Test', diff: 'Dễ', color: '#0369a1', playable: false, desc: 'Kiểm tra phản xạ chạm ngay khoảnh khắc tín hiệu bật sáng (Phase 3).', svg: '<path d="M29 13L18 29h9l-2 12 11-16h-9l2-12z" fill="#fff"/>' },
+      { id: 'color-reaction', name: 'Color Reaction', diff: 'Trung bình', color: '#9333ea', playable: false, desc: 'Chạm đúng màu mục tiêu giữa các tín hiệu gây nhiễu (Phase 3).', svg: '<circle cx="22" cy="24" r="6" fill="#fff"/><circle cx="32" cy="24" r="6" fill="#c4b5fd"/><circle cx="27" cy="33" r="6" fill="#93c5fd"/>' },
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first', title: 'Tân binh Phòng Thí Nghiệm', desc: 'Hoàn tất lượt Quiz đầu tiên', ok: s => s.completedSessions >= 1 },
+      { id: 'xp100', title: 'Tia Lửa Tri Thức', desc: 'Tích lũy từ 100 XP trở lên', ok: s => s.xp >= 100 },
+      { id: 'xp300', title: 'Chuyên Gia Quiz Lab', desc: 'Tích lũy từ 300 XP trở lên', ok: s => s.xp >= 300 },
+      { id: 'topics3', title: 'Nhà Thám Hiểm Đa Chủ Đề', desc: 'Chơi qua ít nhất 3 chủ đề Quiz', ok: s => (s.playedTopics || []).length >= 3 },
+    ];
+
+    const ACCENT_PRESETS = [
+      { id: 'royal-blue', name: 'Royal Blue', primary: '#2563eb', secondary: '#7c3aed' },
+      { id: 'violet-pulse', name: 'Violet Pulse', primary: '#7c3aed', secondary: '#2563eb' },
+      { id: 'indigo-core', name: 'Indigo Core', primary: '#4f46e5', secondary: '#8b5cf6' },
+      { id: 'cobalt-cyan', name: 'Cobalt Sky', primary: '#0284c7', secondary: '#6d28d9' },
+    ];
+
+    const SETTINGS_GROUPS = [
+      { id: 'appearance', label: 'Appearance' },
+      { id: 'account', label: 'Account & Profile' },
+      { id: 'gameplay', label: 'Gameplay' },
+      { id: 'notifications', label: 'Notifications' },
+      { id: 'privacy', label: 'Privacy & Security' },
+      { id: 'accessibility', label: 'Accessibility' },
+      { id: 'about', label: 'About' },
+    ];
+
+    function defaultSettings() {
+      return {
+        themeMode: 'dark',
+        accentId: 'royal-blue',
+        fontScale: 1,
+        reduceMotion: false,
+        highContrast: false,
+        bio: 'Khám phá tri thức & thử thách tư duy mỗi ngày.',
+        publicProfile: true,
+        soundEnabled: true,
+        effectsEnabled: true,
+        hapticEnabled: true,
+        defaultDifficulty: 'auto',
+        notifyAchievements: true,
+        notifyCommunity: true,
+        notifyRooms: false,
+        blockedUsers: [],
+        hideSensitiveMedia: true,
+      };
+    }
+
+    function loadState() {
+      const base = {
+        nickname: 'Người chơi Quiz Lab',
+        xp: 0,
+        completedSessions: 0,
+        topicId: 'general',
+        qIndex: 0,
+        selected: null,
+        sessionScore: 0,
+        favorites: ['quiz-core'],
+        playedTopics: [],
+        recentActivity: [],
+        settings: defaultSettings(),
+      };
+      try {
+        const v3 = JSON.parse(localStorage.getItem('quizlab_hub_v3_state') || 'null');
+        if (v3 && typeof v3 === 'object') {
+          return { ...base, ...v3, settings: { ...defaultSettings(), ...(v3.settings || {}) } };
+        }
+        const legacy = JSON.parse(
+          localStorage.getItem('quizlab_p12_v2_state') ||
+          localStorage.getItem('quizlab_p12_state') ||
+          'null'
+        );
+        if (legacy && typeof legacy === 'object') {
+          const migrated = {
+            ...base,
+            nickname: legacy.nickname || base.nickname,
+            xp: Number(legacy.xp) || 0,
+            completedSessions: Number(legacy.completedSessions) || 0,
+            topicId: legacy.topicId || 'general',
+            qIndex: Number(legacy.qIndex) || 0,
+            selected: legacy.selected ?? null,
+            sessionScore: Number(legacy.sessionScore) || 0,
+            playedTopics: legacy.topicId ? [legacy.topicId] : [],
+            settings: defaultSettings(),
+          };
+          localStorage.setItem('quizlab_hub_v3_state', JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch {}
+      return base;
+    }
+
+    let state = loadState();
+    let activeNav = 'home';
+    let activeSettingsGroup = 'appearance';
+    let toastTimer = null;
+
+    function resolveTheme() {
+      const mode = state.settings.themeMode || 'dark';
+      if (mode === 'system') {
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      return mode;
+    }
+
+    function applySettingsToDom() {
+      const root = document.documentElement;
+      const s = state.settings;
+      root.setAttribute('data-theme', resolveTheme());
+      root.setAttribute('data-motion', s.reduceMotion ? 'reduced' : 'normal');
+      root.setAttribute('data-contrast', s.highContrast ? 'high' : 'normal');
+      root.style.setProperty('--font-scale', String(s.fontScale || 1));
+
+      const preset = ACCENT_PRESETS.find(p => p.id === s.accentId) || ACCENT_PRESETS[0];
+      root.style.setProperty('--accent', preset.primary);
+      root.style.setProperty('--accent-2', preset.secondary);
+
+      const themeBtn = document.getElementById('themeBtn');
+      if (themeBtn) {
+        themeBtn.textContent = s.themeMode === 'system' ? 'Auto' : (resolveTheme() === 'dark' ? 'Dark' : 'Light');
+      }
+    }
+
+    function persist(feedback = '') {
+      try {
+        localStorage.setItem('quizlab_hub_v3_state', JSON.stringify(state));
+        applySettingsToDom();
+        if (feedback) showToast(feedback);
+      } catch (err) {
+        showToast('Không thể lưu thiết lập (bộ nhớ trình duyệt đầy)');
+      }
+    }
+
+    function updateSetting(key, val, msg = 'Đã lưu cài đặt') {
+      state.settings[key] = val;
+      if (state.settings.hapticEnabled && navigator.vibrate) {
+        try { navigator.vibrate(10); } catch {}
+      }
+      persist(msg);
+      render(false);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function esc(v) {
+      return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getLevel() {
+      const xp = Math.max(0, Number(state.xp) || 0);
+      return { level: Math.floor(xp / 100) + 1, rem: xp % 100 };
+    }
+
+    function logActivity(text) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      state.recentActivity = [{ text, time: timeStr }, ...(state.recentActivity || [])].slice(0, 8);
+    }
+
+    function toggleFavorite(gameId) {
+      const set = new Set(state.favorites || []);
+      if (set.has(gameId)) {
+        set.delete(gameId);
+        showToast('Đã bỏ khỏi danh sách yêu thích');
+      } else {
+        set.add(gameId);
+        showToast('Đã thêm vào trò chơi yêu thích');
+      }
+      state.favorites = Array.from(set);
+      persist();
+      render(false);
+    }
+
+    function renderHome() {
+      const { level, rem } = getLevel();
+      const currentTopic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+      const featured = GAMES.slice(0, 4);
+
+      return `
+        <section class="hero">
+          <div class="hero-glow"></div>
+          <span class="hero-tag">Quiz Lab Hub · Phase B &amp; C</span>
+          <div class="hero-grid">
+            <div>
+              <h1>Xin chào, ${esc(state.nickname)}!</h1>
+              <p>Khám phá 7 chủ đề Quiz với logo riêng, tùy chỉnh Settings chuyên nghiệp &amp; tích lũy XP.</p>
+              <button class="hero-cta" type="button" onclick="goNav('quiz')">Chơi Quiz Core ngay →</button>
+            </div>
+            <svg width="78" height="78" viewBox="0 0 96 96" fill="none" aria-hidden="true" style="flex-shrink:0">
+              <rect x="10" y="10" width="76" height="76" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)"/>
+              <path d="M36.5 34.5C36.5 27.6 41.7 23.5 48.6 23.5C55.4 23.5 60.5 27.7 60.5 33.9C60.5 39.3 56.9 42.7 52.3 45.1C49.6 46.5 48.6 48.1 48.6 51.2V52.6H42.8V50.4C42.8 45.5 45.7 42.8 49.8 40.5C52.8 38.8 54.4 37.1 54.4 34.4C54.4 31.3 51.9 29.1 48.4 29.1C44.7 29.1 42.3 31.4 42.3 34.5H36.5Z" fill="#ffffff"/>
+              <circle cx="45.7" cy="62.2" r="4.3" fill="#ffffff"/>
+              <path d="M76 16L78 21L83 23L78 25L76 30L74 25L69 23L74 21L76 16Z" fill="#c4b5fd"/>
+            </svg>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Tổng quan người chơi">
+          <div class="player-row">
+            <div class="avatar">${esc((state.nickname || 'QL').slice(0, 2).toUpperCase())}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:1rem">${esc(state.nickname)}</strong>
+                <span class="lvl-badge">Level ${level}</span>
+              </div>
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${state.xp} XP tổng · ${rem}/100 XP lên cấp tiếp</div>
+              <div class="xp-track"><div class="xp-fill" style="width:${rem}%"></div></div>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>${state.xp}</strong><span>Tổng XP</span></div>
+            <div class="mini-stat"><strong>${state.completedSessions}</strong><span>Lượt hoàn tất</span></div>
+            <div class="mini-stat">
+              <div style="display:inline-flex;align-items:center;gap:6px">${currentTopic.logo}<strong>${esc(currentTopic.nameVi)}</strong></div>
+              <span>Chủ đề đang chọn</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <h2>Featured Games</h2>
+          <button class="link-btn" type="button" onclick="goNav('games')">Xem tất cả (${GAMES.length}) →</button>
+        </div>
+        <section class="game-grid">
+          ${featured.map(g => renderGameCard(g)).join('')}
+        </section>
+
+        <div class="section-head">
+          <h2>Explore Quiz Core (7 Chủ Đề)</h2>
+          <button class="link-btn" type="button" onclick="goNav('quiz')">Vào đấu trí →</button>
+        </div>
+        <section class="topic-grid">
+          ${TOPICS.map(t => `
+            <button class="topic-card ${t.id === state.topicId ? 'selected' : ''}" type="button" onclick="startTopic('${t.id}')">
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                <span class="topic-logo-wrap" style="background:${t.bg}">${t.logo}</span>
+                <span class="diff-pill" style="color:${t.color}">${esc(t.badge)}</span>
+              </div>
+              <div>
+                <strong style="display:block;font-size:0.9rem">${esc(t.nameVi)}</strong>
+                <span style="font-size:0.74rem;color:var(--muted)">${esc(t.name)}</span>
+              </div>
+            </button>
+          `).join('')}
+        </section>
+
+        <div class="section-head">
+          <h2>Recent Activity</h2>
+        </div>
+        <section class="card">
+          ${(state.recentActivity && state.recentActivity.length)
+            ? state.recentActivity.slice(0, 4).map(a => `
+                <div class="act-item">
+                  <span>${esc(a.text)}</span>
+                  <span style="color:var(--muted);font-size:0.78rem;flex-shrink:0">${esc(a.time)}</span>
+                </div>
+              `).join('')
+            : `<div class="empty-box">Chưa có hoạt động nào trong phiên này. Hãy thử trả lời một câu hỏi ở <strong>Quiz Core</strong> để ghi nhận thành tích thật!</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderGameCard(g) {
+      const isFav = (state.favorites || []).includes(g.id);
+      return `
+        <article class="game-card">
+          <div>
+            <div class="game-top">
+              <div class="game-art" style="background:${g.color}">
+                <svg width="54" height="54" viewBox="0 0 54 54" fill="none">${g.svg}</svg>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                  <strong style="font-size:0.98rem">${esc(g.name)}</strong>
+                  <button type="button" onclick="toggleFavorite('${g.id}')" aria-label="Yêu thích" style="min-width:36px;min-height:36px;border:none;background:transparent;font-size:1.05rem;cursor:pointer">${isFav ? '★' : '☆'}</button>
+                </div>
+                <span class="diff-pill">Độ khó: ${esc(g.diff)}</span>
+              </div>
+            </div>
+            <p style="margin:10px 0 0;font-size:0.84rem;color:var(--muted)">${esc(g.desc)}</p>
+          </div>
+          ${g.playable
+            ? `<button class="play-btn" type="button" onclick="goNav('quiz')">Chơi ngay · Đã sẵn sàng</button>`
+            : `<button class="play-btn soon" type="button" onclick="showToast('${esc(g.name)} nằm trong lộ trình Phase 3')">Sắp mở ở Phase 3</button>`
+          }
+        </article>
+      `;
+    }
+
+    function renderQuiz() {
+      const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+      const list = QUESTIONS[state.topicId] || QUESTIONS.general;
+      const idx = state.qIndex % list.length;
+      const item = list[idx];
+      const answered = state.selected !== null;
+      const isCorrect = state.selected === item.ans;
+
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Quiz Core Arena</h2>
+          <span class="lvl-badge">${topic.logo}<span>${esc(topic.nameVi)}</span></span>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          ${TOPICS.map(t => `
+            <button type="button" onclick="selectTopic('${t.id}')"
+              style="min-height:42px;padding:0 12px;border-radius:999px;border:1px solid var(--border);
+              background:${t.id === state.topicId ? 'var(--grad-brand)' : 'var(--bg-surface)'};
+              color:${t.id === state.topicId ? '#fff' : 'var(--text)'};font-weight:700;font-size:0.82rem;
+              display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+              <span style="display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center">${t.logo}</span>
+              <span>${esc(t.nameVi)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:8px">
+            <span>Câu ${idx + 1} / ${list.length}</span>
+            <span>Điểm lượt này: <strong>${state.sessionScore}</strong> · XP: <strong>${state.xp}</strong></span>
+          </div>
+          <h3 style="margin:0 0 10px;font-size:1.12rem">${esc(item.q)}</h3>
+          <div>
+            ${item.opts.map((opt, i) => {
+              let cls = 'opt-btn';
+              if (answered) {
+                if (i === item.ans) cls += ' correct';
+                else if (i === state.selected) cls += ' wrong';
+              }
+              return `<button class="${cls}" type="button" ${answered ? 'disabled' : ''} onclick="answerQuiz(${i})">${esc(opt)}</button>`;
+            }).join('')}
+          </div>
+
+          ${answered ? `
+            <div class="explain-box">
+              <strong>${isCorrect ? 'Chính xác! +25 XP' : 'Chưa chính xác'}</strong> — ${esc(item.exp)}
+            </div>
+            <div style="margin-top:12px">
+              <button class="play-btn" type="button" onclick="nextQuiz(${list.length})">Câu tiếp theo →</button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderGames() {
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Game Library (${GAMES.length} trò chơi)</h2>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted)">
+          Mỗi trò chơi có nhận diện hình ảnh riêng. Hiện tại <strong>Quiz Core Arena</strong> đã mở chơi đầy đủ; 10 minigame còn lại thuộc lộ trình Phase 3.
+        </p>
+        <section class="game-grid">
+          ${GAMES.map(g => renderGameCard(g)).join('')}
+        </section>
+      `;
+    }
+
+    function renderCommunity() {
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Community Hub</h2>
+        </div>
+        <section class="card">
+          <div class="empty-box" style="text-align:left">
+            <strong style="display:block;color:var(--text);font-size:0.98rem;margin-bottom:6px">Trạng thái kết nối trực tuyến</strong>
+            Phòng chat trực tuyến, đấu multiplayer và bảng xếp hạng toàn cầu chưa được kích hoạt vì chưa triển khai máy chủ backend (thuộc Phase 4–6). Hệ thống không hiển thị người chơi ảo hay điểm số giả.
+          </div>
+          <div style="margin-top:12px;font-size:0.86rem;color:var(--muted)">
+            Tải ảnh cộng đồng (Phase E) sẽ được mở sau khi hoàn thiện Phase D (Custom Avatar Upload).
+          </div>
+        </section>
+      `;
+    }
+
+    function renderProfile() {
+      const { level, rem } = getLevel();
+      const favGames = GAMES.filter(g => (state.favorites || []).includes(g.id));
+
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Player Profile</h2>
+          <button class="link-btn" type="button" onclick="goNav('settings')">Cài đặt nâng cao →</button>
+        </div>
+
+        <section class="card">
+          <div class="player-row">
+            <div class="avatar">${esc((state.nickname || 'QL').slice(0, 2).toUpperCase())}</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong>${esc(state.nickname)}</strong>
+                <span class="lvl-badge">Level ${level}</span>
+              </div>
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${esc(state.settings.bio || '')}</div>
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:4px">${state.xp} XP · Tiến độ lên Level ${level + 1}: ${rem}%</div>
+              <div class="xp-track"><div class="xp-fill" style="width:${rem}%"></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <input id="nickInput" value="${esc(state.nickname)}" maxlength="24" aria-label="Tên người chơi"
+              style="flex:1;min-width:160px;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface-2);color:var(--text);font-weight:600" />
+            <button class="icon-btn" type="button" onclick="saveNick()" style="background:var(--grad-brand);color:#fff;border:none">Lưu tên</button>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>${state.xp}</strong><span>Tổng XP</span></div>
+            <div class="mini-stat"><strong>${state.completedSessions}</strong><span>Lượt Quiz</span></div>
+            <div class="mini-stat"><strong>${(state.playedTopics || []).length}/7</strong><span>Chủ đề đã thử</span></div>
+          </div>
+        </section>
+
+        <div class="section-head"><h2>Thành tích (Dữ liệu thật)</h2></div>
+        <section class="card">
+          ${ACHIEVEMENTS.map(a => {
+            const unlocked = a.ok(state);
+            return `
+              <div class="act-item">
+                <div>
+                  <strong>${unlocked ? '🏅' : '🔒'} ${esc(a.title)}</strong>
+                  <div style="font-size:0.8rem;color:var(--muted)">${esc(a.desc)}</div>
+                </div>
+                <span class="diff-pill" style="color:${unlocked ? 'var(--ok)' : 'var(--muted)'}">${unlocked ? 'Đã mở' : 'Chưa mở'}</span>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <div class="section-head"><h2>Trò chơi yêu thích</h2></div>
+        <section class="card">
+          ${favGames.length
+            ? favGames.map(g => `<div class="act-item"><strong>★ ${esc(g.name)}</strong><span class="diff-pill">${esc(g.diff)}</span></div>`).join('')
+            : `<div class="empty-box">Chưa đánh dấu trò chơi yêu thích nào.</div>`
+          }
+        </section>
+
+        <div style="margin-top:14px">
+          <button class="icon-btn" type="button" onclick="resetProgress()" style="width:100%;color:var(--bad)">Đặt lại tiến độ XP &amp; lịch sử cục bộ</button>
+        </div>
+      `;
+    }
+
+    function renderSettingsBody() {
+      const s = state.settings;
+      if (activeSettingsGroup === 'appearance') {
+        return `
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Chế độ hiển thị (Theme)</strong>
+              <span>Chọn Light Mode, Dark Mode hoặc theo hệ thống thiết bị.</span>
+            </div>
+            <div class="seg-group">
+              ${['light', 'dark', 'system'].map(m => `
+                <button class="seg-btn ${s.themeMode === m ? 'active' : ''}" type="button" onclick="updateSetting('themeMode','${m}','Đã cập nhật giao diện')">${m.toUpperCase()}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Màu nhấn giao diện (Accent)</strong>
+              <span>Xem trước trực tiếp trên nút, viền và thanh tiến trình.</span>
+            </div>
+            <div class="seg-group">
+              ${ACCENT_PRESETS.map(p => `
+                <button class="swatch ${s.accentId === p.id ? 'active' : ''}" type="button" title="${esc(p.name)}" aria-label="${esc(p.name)}"
+                  style="background:linear-gradient(135deg,${p.primary},${p.secondary})"
+                  onclick="updateSetting('accentId','${p.id}','Đã đổi màu nhấn ${esc(p.name)}')"></button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Kích thước chữ</strong>
+              <span>Điều chỉnh tỉ lệ chữ phù hợp màn hình iPhone / Android.</span>
+            </div>
+            <div class="seg-group">
+              ${[[0.95,'Nhỏ'],[1,'Chuẩn'],[1.1,'Lớn']].map(([val, lbl]) => `
+                <button class="seg-btn ${Number(s.fontScale) === val ? 'active' : ''}" type="button" onclick="updateSetting('fontScale',${val},'Đã đổi cỡ chữ ${lbl}')">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Giảm chuyển động</strong>
+              <span>Rút gọn hiệu ứng chuyển cảnh để tiết kiệm pin &amp; mượt hơn.</span>
+            </div>
+            <button class="seg-btn ${s.reduceMotion ? 'active' : ''}" type="button" onclick="updateSetting('reduceMotion',${!s.reduceMotion},'Đã lưu tùy chọn chuyển động')">${s.reduceMotion ? 'Bật' : 'Tắt'}</button>
+          </div>
+        `;
+      }
+
+      if (activeSettingsGroup === 'account') {
+        return `
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Tên hiển thị (Nickname)</strong>
+              <span>Áp dụng trên Home Hub và Player Profile.</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <input id="setNickInput" value="${esc(state.nickname)}" maxlength="24"
+              style="flex:1;min-width:150px;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface-2);color:var(--text)" />
+            <button class="icon-btn" type="button" onclick="saveNickFromSettings()" style="background:var(--grad-brand);color:#fff;border:none">Lưu tên</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Giới thiệu ngắn</strong>
+              <span>Dòng mô tả hồ sơ cá nhân lưu cục bộ.</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <input id="setBioInput" value="${esc(s.bio || '')}" maxlength="90"
+              style="flex:1;min-width:150px;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface-2);color:var(--text)" />
+            <button class="icon-btn" type="button" onclick="saveBioFromSettings()">Cập nhật</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Ảnh đại diện tùy chỉnh (Phase D)</strong>
+              <span>Không dùng avatar có sẵn; trình tải ảnh từ thư viện thiết bị sẽ mở ở Phase D.</span>
+            </div>
+            <span class="diff-pill">Phase D</span>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta">
+              <strong>Khôi phục thiết lập hồ sơ</strong>
+              <span>Đưa các cài đặt hệ thống về mặc định ban đầu.</span>
+            </div>
+            <button class="seg-btn" type="button" onclick="restoreDefaultSettings()">Khôi phục</button>
+          </div>
+        `;
+      }
+
+      if (activeSettingsGroup === 'gameplay') {
+        return `
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Âm thanh trò chơi</strong><span>Phản hồi âm thanh cục bộ khi thao tác.</span></div>
+            <button class="seg-btn ${s.soundEnabled ? 'active' : ''}" type="button" onclick="updateSetting('soundEnabled',${!s.soundEnabled},'Đã cập nhật âm thanh')">${s.soundEnabled ? 'Bật' : 'Tắt'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Hiệu ứng giao diện</strong><span>Bật/tắt hiệu ứng hình ảnh bổ trợ.</span></div>
+            <button class="seg-btn ${s.effectsEnabled ? 'active' : ''}" type="button" onclick="updateSetting('effectsEnabled',${!s.effectsEnabled},'Đã cập nhật hiệu ứng')">${s.effectsEnabled ? 'Bật' : 'Tắt'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Rung phản hồi (Haptic)</strong><span>Rung nhẹ trên thiết bị hỗ trợ khi chọn/lưu.</span></div>
+            <button class="seg-btn ${s.hapticEnabled ? 'active' : ''}" type="button" onclick="updateSetting('hapticEnabled',${!s.hapticEnabled},'Đã cập nhật rung phản hồi')">${s.hapticEnabled ? 'Bật' : 'Tắt'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Trải nghiệm mặc định</strong><span>Ưu tiên nhịp chơi phù hợp.</span></div>
+            <div class="seg-group">
+              ${[['auto','Tự động'],['relaxed','Nhẹ nhàng'],['focus','Tập trung']].map(([k, lbl]) => `
+                <button class="seg-btn ${s.defaultDifficulty === k ? 'active' : ''}" type="button" onclick="updateSetting('defaultDifficulty','${k}','Đã lưu chế độ chơi ${lbl}')">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (activeSettingsGroup === 'notifications') {
+        return `
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Thông báo thành tích</strong><span>Nhắc khi mở khóa huy hiệu hoặc lên cấp XP.</span></div>
+            <button class="seg-btn ${s.notifyAchievements ? 'active' : ''}" type="button" onclick="updateSetting('notifyAchievements',${!s.notifyAchievements},'Đã lưu thông báo thành tích')">${s.notifyAchievements ? 'Bật' : 'Tắt'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Hoạt động cộng đồng</strong><span>Cập nhật khi kết nối cộng đồng hoạt động.</span></div>
+            <button class="seg-btn ${s.notifyCommunity ? 'active' : ''}" type="button" onclick="updateSetting('notifyCommunity',${!s.notifyCommunity},'Đã lưu thông báo cộng đồng')">${s.notifyCommunity ? 'Bật' : 'Tắt'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Thông báo phòng chơi</strong><span>Áp dụng cho chế độ phòng khi có backend.</span></div>
+            <button class="seg-btn ${s.notifyRooms ? 'active' : ''}" type="button" onclick="updateSetting('notifyRooms',${!s.notifyRooms},'Đã lưu thông báo phòng chơi')">${s.notifyRooms ? 'Bật' : 'Tắt'}</button>
+          </div>
+        `;
+      }
+
+      if (activeSettingsGroup === 'privacy') {
+        return `
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Hồ sơ công khai cục bộ</strong><span>Hiển thị tên &amp; cấp độ trong khu vực cộng đồng.</span></div>
+            <button class="seg-btn ${s.publicProfile ? 'active' : ''}" type="button" onclick="updateSetting('publicProfile',${!s.publicProfile},'Đã lưu quyền riêng tư')">${s.publicProfile ? 'Công khai' : 'Riêng tư'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Lọc ảnh nhạy cảm</strong><span>Ẩn ảnh chưa kiểm duyệt hoặc có gắn cờ an toàn.</span></div>
+            <button class="seg-btn ${s.hideSensitiveMedia ? 'active' : ''}" type="button" onclick="updateSetting('hideSensitiveMedia',${!s.hideSensitiveMedia},'Đã lưu bộ lọc nội dung')">${s.hideSensitiveMedia ? 'Bật' : 'Tắt'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Danh sách chặn người chơi</strong><span>Đang chặn ${(s.blockedUsers || []).length} tài khoản.</span></div>
+            <button class="seg-btn" type="button" onclick="showToast('Chưa có danh sách người chơi trực tuyến')">Quản lý</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Dữ liệu lưu trữ trình duyệt</strong><span>Toàn bộ XP, lịch sử &amp; cài đặt nằm tại localStorage thiết bị.</span></div>
+            <button class="seg-btn" type="button" onclick="goNav('profile')">Xem dữ liệu</button>
+          </div>
+        `;
+      }
+
+      if (activeSettingsGroup === 'accessibility') {
+        return `
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Tăng độ tương phản</strong><span>Làm rõ đường viền và chữ trên nền sáng/tối.</span></div>
+            <button class="seg-btn ${s.highContrast ? 'active' : ''}" type="button" onclick="updateSetting('highContrast',${!s.highContrast},'Đã cập nhật độ tương phản')">${s.highContrast ? 'Bật' : 'Tắt'}</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Kích thước chữ</strong><span>Tăng/giảm cỡ chữ toàn giao diện.</span></div>
+            <div class="seg-group">
+              ${[[1,'100%'],[1.1,'110%']].map(([val, lbl]) => `
+                <button class="seg-btn ${Number(s.fontScale) === val ? 'active' : ''}" type="button" onclick="updateSetting('fontScale',${val},'Đã đặt cỡ chữ ${lbl}')">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-meta"><strong>Thao tác màn hình nhỏ (iPhone 11)</strong><span>Nút điều hướng chạm ≥44px &amp; bố cục một cột gọn.</span></div>
+            <span class="diff-pill" style="color:var(--ok)">Đã tối ưu</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="setting-row">
+          <div class="setting-meta"><strong>Phiên bản Quiz Lab</strong><span>Modern Gaming Hub · Phase B &amp; C (v3.2)</span></div>
+          <span class="diff-pill">v3.2</span>
+        </div>
+        <div class="setting-row">
+          <div class="setting-meta"><strong>Kiến trúc &amp; Giới hạn</strong><span>Chạy tĩnh trên GitHub Pages, lưu cục bộ localStorage; chưa có backend chat/multiplayer.</span></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-meta"><strong>Điều khoản &amp; Quyền riêng tư</strong><span>Dữ liệu cục bộ không gửi ra máy chủ ngoài khi chưa có backend.</span></div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="section-head" style="margin-top:4px">
+          <h2>Settings</h2>
+          <button class="link-btn" type="button" onclick="goNav('profile')">← Về Profile</button>
+        </div>
+
+        <div class="settings-tabs" role="tablist" aria-label="Nhóm cài đặt">
+          ${SETTINGS_GROUPS.map(g => `
+            <button class="s-tab ${activeSettingsGroup === g.id ? 'active' : ''}" type="button" role="tab"
+              aria-selected="${activeSettingsGroup === g.id}" onclick="selectSettingsGroup('${g.id}')">
+              <span>${esc(g.label)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <section class="card">
+          ${renderSettingsBody()}
+        </section>
+      `;
+    }
+
+    function selectSettingsGroup(id) {
+      activeSettingsGroup = id;
+      render(false);
+    }
+
+    function saveNickFromSettings() {
+      const inp = document.getElementById('setNickInput');
+      if (!inp) return;
+      const val = inp.value.trim().slice(0, 24);
+      if (!val) { showToast('Tên không được để trống'); return; }
+      state.nickname = val;
+      logActivity(`Đổi tên thành ${val}`);
+      persist('Đã lưu tên người chơi');
+      render(false);
+    }
+
+    function saveBioFromSettings() {
+      const inp = document.getElementById('setBioInput');
+      if (!inp) return;
+      state.settings.bio = inp.value.trim().slice(0, 90);
+      persist('Đã cập nhật giới thiệu hồ sơ');
+      render(false);
+    }
+
+    function restoreDefaultSettings() {
+      state.settings = defaultSettings();
+      persist('Đã khôi phục thiết lập mặc định');
+      render(false);
+    }
+
+    function render(animateTab = false) {
+      const container = document.getElementById('appView');
+      let html = '';
+      if (activeNav === 'home') html = renderHome();
+      else if (activeNav === 'quiz') html = renderQuiz();
+      else if (activeNav === 'games') html = renderGames();
+      else if (activeNav === 'community') html = renderCommunity();
+      else if (activeNav === 'settings') html = renderSettings();
+      else html = renderProfile();
+
+      container.innerHTML = animateTab ? `<div class="tab-fade">${html}</div>` : html;
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === activeNav);
+      });
+    }
+
+    function goNav(nav) {
+      if (activeNav === nav) return;
+      activeNav = nav;
+      render(true);
+    }
+
+    function startTopic(id) {
+      selectTopic(id, false);
+      goNav('quiz');
+    }
+
+    function selectTopic(id, shouldRender = true) {
+      state.topicId = id;
+      state.qIndex = 0;
+      state.selected = null;
+      state.sessionScore = 0;
+      const set = new Set(state.playedTopics || []);
+      set.add(id);
+      state.playedTopics = Array.from(set);
+      persist();
+      if (shouldRender) render(false);
+    }
+
+    function answerQuiz(optIndex) {
+      if (state.selected !== null) return;
+      state.selected = optIndex;
+      const list = QUESTIONS[state.topicId] || QUESTIONS.general;
+      const item = list[state.qIndex % list.length];
+      const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+
+      const set = new Set(state.playedTopics || []);
+      set.add(state.topicId);
+      state.playedTopics = Array.from(set);
+
+      if (optIndex === item.ans) {
+        state.sessionScore += 10;
+        state.xp += 25;
+        logActivity(`Trả lời đúng ${topic.nameVi} (+25 XP)`);
+        showToast('Chính xác! +25 XP');
+      } else {
+        logActivity(`Luyện tập ${topic.nameVi}`);
+      }
+      persist();
+      render(false);
+    }
+
+    function nextQuiz(total) {
+      const next = state.qIndex + 1;
+      if (next >= total) {
+        state.completedSessions += 1;
+        state.qIndex = 0;
+        const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+        logActivity(`Hoàn thành lượt ${topic.nameVi}`);
+        showToast('Hoàn thành lượt Quiz!');
+      } else {
+        state.qIndex = next;
+      }
+      state.selected = null;
+      persist();
+      render(false);
+    }
+
+    function saveNick() {
+      const inp = document.getElementById('nickInput');
+      if (!inp) return;
+      const val = inp.value.trim().slice(0, 24);
+      if (!val) { showToast('Tên không được để trống'); return; }
+      state.nickname = val;
+      logActivity(`Cập nhật tên người chơi thành ${val}`);
+      persist('Đã lưu tên người chơi');
+      render(false);
+    }
+
+    function resetProgress() {
+      state.xp = 0;
+      state.completedSessions = 0;
+      state.qIndex = 0;
+      state.selected = null;
+      state.sessionScore = 0;
+      state.playedTopics = [];
+      state.recentActivity = [];
+      persist('Đã đặt lại tiến độ cục bộ');
+      render(false);
+    }
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const cur = resolveTheme();
+      const next = cur === 'dark' ? 'light' : 'dark';
+      state.settings.themeMode = next;
+      persist(next === 'dark' ? 'Đã bật Dark Mode' : 'Đã bật Light Mode');
+      render(false);
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => goNav(btn.dataset.nav));
+    });
+
+    applySettingsToDom();
+    render(false);
+  </script>
+</body>
+</html>
